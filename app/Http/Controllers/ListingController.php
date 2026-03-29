@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
-use App\Models\Message;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 class ListingController extends Controller
 {
+    use AuthorizesRequests;
     /**
      * Display a listing of listings.
      */
@@ -79,10 +80,12 @@ class ListingController extends Controller
             'wanted_skill' => 'required|string|max:255',
         ]);
 
+        $validated['user_id'] = auth()->id();
+
         $listing = Listing::create($validated);
 
         return redirect()->route('listings.show', $listing)
-                        ->with('success', 'Listing created successfully!');
+                        ->with('success', 'Sludinājums izveidots veiksmīgi!');
     }
 
     /**
@@ -90,15 +93,10 @@ class ListingController extends Controller
      */
     public function show(Listing $listing)
     {
-        $listing->load('user', 'messages.sender');
-        $messages = $listing->messages()
-                           ->with('sender')
-                           ->latest()
-                           ->get();
+        $listing->load('user');
 
         return view('listings.show', [
             'listing' => $listing,
-            'messages' => $messages,
         ]);
     }
 
@@ -107,6 +105,8 @@ class ListingController extends Controller
      */
     public function edit(Listing $listing)
     {
+        $this->authorize('update', $listing);
+
         $categories = [
             'programming',
             'design',
@@ -131,6 +131,8 @@ class ListingController extends Controller
      */
     public function update(Request $request, Listing $listing)
     {
+        $this->authorize('update', $listing);
+
         $validated = $request->validate([
             'category' => 'required|string|max:50',
             'title' => 'required|string|max:255',
@@ -143,7 +145,7 @@ class ListingController extends Controller
         $listing->update($validated);
 
         return redirect()->route('listings.show', $listing)
-                        ->with('success', 'Listing updated successfully!');
+                        ->with('success', 'Sludinājums atjaunināts veiksmīgi!');
     }
 
     /**
@@ -151,10 +153,12 @@ class ListingController extends Controller
      */
     public function destroy(Listing $listing)
     {
+        $this->authorize('delete', $listing);
+
         $listing->delete();
 
         return redirect()->route('listings.index')
-                        ->with('success', 'Listing deleted successfully!');
+                        ->with('success', 'Sludinājums dzēsts veiksmīgi!');
     }
 
     /**

@@ -1,88 +1,25 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>SkillSwap - Exchange Your Skills</title>
-        @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
-        @endif
-    </head>
-    <body class="bg-gray-50 text-gray-900">
-        <div class="min-h-screen flex flex-col">
-            <!-- Navigation -->
-            <nav class="bg-white shadow">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-                    <div class="text-2xl font-bold text-blue-600">SkillSwap</div>
-                    <div class="flex gap-4">
-                        <a href="{{ route('listings.index') }}" class="text-gray-600 hover:text-gray-900">Browse Listings</a>
-                        <a href="{{ route('listings.create') }}" class="text-gray-600 hover:text-gray-900">Post Listing</a>
-                        <a href="{{ route('dashboard') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Dashboard</a>
-                    </div>
-                </div>
-            </nav>
+@extends('layouts.app')
 
-            <!-- Hero Section -->
-            <section class="flex-1 py-20 px-4">
-                <div class="max-w-4xl mx-auto text-center">
-                    <h1 class="text-5xl font-bold mb-6">Welcome to SkillSwap</h1>
-                    <p class="text-xl text-gray-600 mb-8">
-                        Exchange your skills with others. Learn something new without spending money. 
-                        Share your expertise and get what you need from the community.
-                    </p>
-
-                    <div class="grid md:grid-cols-3 gap-8 mt-12 mb-12">
-                        <div class="bg-white p-6 rounded-lg shadow">
-                            <div class="text-4xl mb-4">🎯</div>
-                            <h3 class="text-lg font-bold mb-2">Post Your Skills</h3>
-                            <p class="text-gray-600">Share what you can offer - from programming to cooking to tutoring.</p>
-                        </div>
-                        <div class="bg-white p-6 rounded-lg shadow">
-                            <div class="text-4xl mb-4">🔍</div>
-                            <h3 class="text-lg font-bold mb-2">Find What You Need</h3>
-                            <p class="text-gray-600">Browse listings and find exactly the skills you want to learn.</p>
-                        </div>
-                        <div class="bg-white p-6 rounded-lg shadow">
-                            <div class="text-4xl mb-4">💬</div>
-                            <h3 class="text-lg font-bold mb-2">Connect & Exchange</h3>
-                            <p class="text-gray-600">Chat with others and arrange exchanges that work for everyone.</p>
-                        </div>
-                    </div>
-
-                    <div class="flex gap-4 justify-center">
-                        <a href="{{ route('listings.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg">
-                            Post Your Skills
-                        </a>
-                        <a href="{{ route('listings.index') }}" class="bg-gray-300 hover:bg-gray-400 text-gray-900 font-bold py-3 px-8 rounded-lg text-lg">
-                            Browse Skills
-                        </a>
-                    </div>
-                    @else
-                        <a href="{{ route('listings.index') }}" class="inline-block bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg text-lg">
-                            Start Browsing
-                        </a>
-                    @endguest
-
-                    <!-- Featured Skills -->
-                    <div class="mt-16 mb-8">
-                        <h2 class="text-2xl font-bold mb-6">Popular Skill Categories</h2>
-                        <div class="flex flex-wrap gap-3 justify-center">
-                            @foreach(['Programming', 'Design', 'Languages', 'Music', 'Fitness', 'Cooking', 'Writing', 'Tutoring'] as $skill)
-                                <span class="inline-block bg-gray-200 text-gray-700 px-4 py-2 rounded-full">
-                                    {{ $skill }}
-                                </span>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Footer -->
-            <footer class="bg-gray-900 text-white py-8 px-4">
-                <div class="max-w-4xl mx-auto">
-                    <div class="grid md:grid-cols-3 gap-8 mb-8">
-                        <div>
-                            <h3 class="font-bold mb-4">SkillSwap</h3>
+@section('content')
+<div class="py-12">
+    <div class="max-w-4xl mx-auto text-center">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-700 rounded-lg p-12 text-white shadow-lg">
+            <h1 class="text-5xl font-bold mb-4">Laipni lūdzam SkillSwap</h1>
+            <p class="text-xl mb-2">Apmainies prasmēm ar citiem. Iemācies kaut ko jaunu bez naudas tērēšanas.</p>
+            <p class="text-xl mb-8">Dalies ar savu ekspertīzi un iegūsti to, kas tev vajadzīgs no kopienas.</p>
+            
+            <div class="space-x-4">
+                <a href="{{ route('listings.index') }}" class="inline-block bg-white text-blue-600 px-6 py-3 rounded-lg font-bold hover:bg-gray-100">Pārlūkot sludinājumus</a>
+                @auth
+                    <a href="{{ route('listings.create') }}" class="inline-block bg-yellow-400 text-blue-600 px-6 py-3 rounded-lg font-bold hover:bg-yellow-500">Izveidot sludinājumu</a>
+                @else
+                    <a href="{{ route('register') }}" class="inline-block bg-yellow-400 text-blue-600 px-6 py-3 rounded-lg font-bold hover:bg-yellow-500">Sākt</a>
+                @endauth
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
                             <p class="text-gray-400">The community-driven skill exchange platform.</p>
                         </div>
                         <div>

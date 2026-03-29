@@ -10,6 +10,7 @@ class Listing extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'category',
         'title',
         'description',
@@ -29,14 +30,6 @@ class Listing extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
-    }
-
-    /**
-     * Get messages for this listing.
-     */
-    public function messages()
-    {
-        return $this->hasMany(Message::class);
     }
 
     /**

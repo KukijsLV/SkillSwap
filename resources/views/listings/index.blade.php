@@ -1,101 +1,96 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="mb-8">
-            <div class="flex justify-between items-center mb-6">
-                <h1 class="text-4xl font-bold text-gray-900">SkillSwap</h1>
-                <a href="{{ route('listings.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg">
-                    Pievienot Ierakstu
-                </a>
+<div class="py-6">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <div>
+                <h1 class="text-4xl font-bold text-gray-900 mb-2">Prasmju sludinājumi</h1>
+                <p class="text-gray-600">Apmainies prasmēm ar citiem kopienā.</p>
             </div>
-            <p class="text-gray-600 text-lg">Iemaini vai iegūsti jaunas prasmes no citiem</p>
+            @auth
+                <a href="{{ route('listings.create') }}" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 font-semibold">+ Izveidot sludinājumu</a>
+            @endauth
         </div>
 
-        <!-- Search Bar -->
-        <div class="bg-white shadow rounded-lg p-6 mb-8">
-            <form action="{{ route('listings.search') }}" method="GET" class="flex gap-4 flex-wrap">
-                <input 
-                    type="text" 
-                    name="search" 
-                    placeholder="Search by skill, category..." 
-                    value="{{ $search ?? '' }}"
-                    class="flex-1 min-w-xs px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
-                <select 
-                    name="category" 
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
-                >
-                    <option value="">Kategorijas</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat }}" {{ $category === $cat ? 'selected' : '' }}>
-                            {{ ucfirst($cat) }}
-                        </option>
-                    @endforeach
-                </select>
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg">
-                    Meklēt
-                </button>
-                @if($search || $category)
-                    <a href="{{ route('listings.index') }}" class="bg-gray-400 hover:bg-gray-500 text-white font-bold py-2 px-6 rounded-lg">
-                        Notīrīt
-                    </a>
+        <!-- Search Form -->
+        <form action="{{ route('listings.search') }}" method="GET" class="bg-white p-6 rounded-lg shadow mb-8">
+            <div class="flex gap-4 flex-wrap items-end">
+                <div class="flex-1 min-w-64">
+                    <label class="block text-gray-700 font-semibold mb-2">Meklēt prasmju</label>
+                    <input type="text" name="search" placeholder="Meklēt prasmju..." value="{{ $search ?? '' }}" 
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex-1 min-w-48">
+                    <label class="block text-gray-700 font-semibold mb-2">Kategorija</label>
+                    <select name="category" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">Visas kategorijas</option>
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat }}" {{ (isset($category) && $category === $cat) ? 'selected' : '' }}>{{ ucfirst($cat) }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-semibold">Meklēt</button>
+                @if(isset($search) || isset($category))
+                    <a href="{{ route('listings.index') }}" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500">Notīrīt</a>
                 @endif
-            </form>
-        </div>
+            </div>
+        </form>
 
         <!-- Listings Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($listings as $listing)
-                <div class="bg-white shadow rounded-lg overflow-hidden hover:shadow-lg transition duration-300">
-                    <div class="p-6">
-                        <div class="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 class="text-xl font-bold text-gray-900">{{ $listing->title }}</h3>
-                                <p class="text-sm text-gray-500 mt-1">
-                                    <span class="inline-block bg-gray-200 rounded-full px-3 py-1">{{ ucfirst($listing->category) }}</span>
-                                </p>
-                            </div>
+                <div class="bg-white rounded-lg shadow hover:shadow-lg transition p-6">
+                    <h2 class="text-xl font-bold text-blue-600 mb-2">
+                        <a href="{{ route('listings.show', $listing) }}" class="hover:underline">{{ $listing->title }}</a>
+                    </h2>
+                    <p class="text-gray-700 mb-4 line-clamp-3">{{ $listing->description }}</p>
+                    
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center justify-between">
+                            <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded text-sm font-semibold">
+                                📝 Piedāvā: {{ $listing->offered_skill }}
+                            </span>
                         </div>
-
-                        <p class="text-gray-600 text-sm mb-4">{{ Str::limit($listing->description, 100) }}</p>
-
-                        <div class="bg-gray-50 rounded p-3 mb-4 text-sm">
-                            <div class="mb-2">
-                                <span class="font-semibold text-gray-700">Piedāvā:</span>
-                                <p class="text-green-600">{{ $listing->offered_skill }}</p>
-                            </div>
-                            <div>
-                                <span class="font-semibold text-gray-700">Vēlas:</span>
-                                <p class="text-blue-600">{{ $listing->wanted_skill }}</p>
-                            </div>
+                        <div class="flex items-center justify-between">
+                            <span class="bg-red-100 text-red-700 px-3 py-1 rounded text-sm font-semibold">
+                                ⭐ Meklē: {{ $listing->wanted_skill }}
+                            </span>
                         </div>
+                    </div>
+                    
+                    <p class="text-sm text-gray-500 mb-2">Kategorija: <strong>{{ ucfirst($listing->category) }}</strong></p>
+                    
+                    @if($listing->user)
+                        <p class="text-sm font-semibold text-gray-800 mb-4">No: {{ $listing->user->name }}</p>
+                    @endif
 
-                        <div class="flex items-center justify-between mb-4">
-                            <div class="text-sm text-gray-500">
-                                <p class="font-medium text-gray-900">{{ $listing->user->name ?? 'Anonymous' }}</p>
-                                <p class="text-xs">{{ $listing->created_at->diffForHumans() }}</p>
-                            </div>
-                        </div>
-
-                        <a href="{{ route('listings.show', $listing) }}" class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded transition">
-                            Parādīt Detalizēti
-                        </a>
+                    <div class="flex gap-2">
+                        <a href="{{ route('listings.show', $listing) }}" class="flex-1 bg-blue-600 text-white px-4 py-2 rounded text-center hover:bg-blue-700">Skatīt</a>
+                        @can('update', $listing)
+                            <a href="{{ route('listings.edit', $listing) }}" class="flex-1 bg-yellow-600 text-white px-4 py-2 rounded text-center hover:bg-yellow-700">Rediģēt</a>
+                        @endcan
+                        @can('delete', $listing)
+                            <form action="{{ route('listings.destroy', $listing) }}" method="POST" class="flex-1" onsubmit="return confirm('Dzēst šo sludinājumu?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="w-full bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">Dzēst</button>
+                            </form>
+                        @endcan
                     </div>
                 </div>
             @empty
                 <div class="col-span-full text-center py-12">
-                    <p class="text-gray-500 text-lg">Nav atrastu ierakstu. Esi pirmais kad publicē!</p>
+                    <p class="text-gray-600 text-lg">No listings found. @auth <a href="{{ route('listings.create') }}" class="text-blue-600 hover:underline">Be the first to create one!</a> @endauth</p>
                 </div>
             @endforelse
         </div>
 
         <!-- Pagination -->
-        <div class="flex justify-center">
+        <div class="mt-8">
             {{ $listings->links() }}
         </div>
     </div>
 </div>
 @endsection
+</html>
